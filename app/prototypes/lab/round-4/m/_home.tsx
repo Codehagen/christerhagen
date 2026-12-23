@@ -36,7 +36,7 @@ const BEFORE: Record<Lang, string> = { en: "Before", no: "Før" }
 /* ------------------------------------------------------------------ photos */
 
 export const PORTRAIT = "/images/christer-hagen-portrait.jpg"
-/** 600 × 900: height over width. */
+/** 1200 × 1800: height over width (2:3). */
 const TALL = 1.5
 
 /**

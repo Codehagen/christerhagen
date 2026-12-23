@@ -1,7 +1,7 @@
 import Image from "next/image"
 
 import type { Lang } from "@/lib/companies"
-import { PORTRAIT_PATH } from "@/lib/seo"
+import { PORTRAIT_HEIGHT, PORTRAIT_PATH, PORTRAIT_WIDTH } from "@/lib/seo"
 import { cn } from "@/lib/utils"
 
 import { CopyAddress } from "./copy-address"
@@ -11,7 +11,7 @@ import { CopyAddress } from "./copy-address"
  * (and JSON-LD) see the same URL across Vercel deploys.
  */
 const SRC = PORTRAIT_PATH
-/** The file is 600 × 900: height over width. */
+/** The file is 1200 × 1800: height over width (2:3). */
 const TALL = 1.5
 const ALT = "Christer Hagen"
 
@@ -130,8 +130,8 @@ export function SignaturePortrait({
           <Image
             src={SRC}
             alt={ALT}
-            width={600}
-            height={900}
+            width={PORTRAIT_WIDTH}
+            height={PORTRAIT_HEIGHT}
             unoptimized
             priority
             className="absolute inset-0 size-full object-cover"

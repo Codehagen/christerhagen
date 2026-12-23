@@ -4,7 +4,7 @@ import { join } from "node:path"
 import { ImageResponse } from "next/og"
 
 import { OG_PEN, OG_SANS, OG_STRONG, ogFonts } from "@/lib/og-fonts"
-import { PORTRAIT_PATH } from "@/lib/seo"
+import { PORTRAIT_HEIGHT, PORTRAIT_PATH, PORTRAIT_WIDTH } from "@/lib/seo"
 
 /*
  * The Open Graph template (1200×630) in the site's register (DESIGN.md §1–3):
@@ -251,8 +251,8 @@ export async function ogCard({
             <img
               src={portraitSrc}
               alt=""
-              width={600}
-              height={900}
+              width={PORTRAIT_WIDTH}
+              height={PORTRAIT_HEIGHT}
               style={{
                 position: "absolute",
                 width: "175%",
