@@ -1,11 +1,15 @@
 import type { MetadataRoute } from "next"
 import { companyOrder } from "@/lib/companies"
 import { posts, postOrder } from "@/lib/posts"
-import { siteUrl, localizedPath } from "@/lib/seo"
+import { siteUrl, localizedPath, PORTRAIT_PATH } from "@/lib/seo"
 
 // Build date for the static pages that have no intrinsic "modified" date.
-// Per-post routes carry their own publish date below.
-const siteUpdated = "2026-06-28"
+// Bumped when portrait / SEO image-indexing work lands so Google re-crawls.
+const siteUpdated = "2026-12-23"
+const portraitUrl = siteUrl(PORTRAIT_PATH)
+
+/** Pages that render Christer's portrait as a crawlable `<img>`. */
+const PORTRAIT_PATHS = new Set(["/", "/about"])
 
 type ChangeFrequency = MetadataRoute.Sitemap[number]["changeFrequency"]
 
@@ -52,6 +56,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       en: siteUrl(path),
       "nb-NO": siteUrl(localizedPath(path, "no")),
     }
+    // Next emits <image:image><image:loc>…</image:loc></image:image>.
+    // Google deprecated image:title / image:caption (Aug 2022); caption lives
+    // in JSON-LD ImageObject + alt text instead.
+    const images = PORTRAIT_PATHS.has(path) ? [portraitUrl] : undefined
 
     // EN entry (root URL)
     entries.push({
@@ -60,6 +68,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency,
       priority,
       alternates: { languages },
+      ...(images ? { images } : {}),
     })
 
     // NO entry (/no mirror)
@@ -69,6 +78,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency,
       priority,
       alternates: { languages },
+      ...(images ? { images } : {}),
     })
   }
 

@@ -3,11 +3,15 @@ import {
   SITE_URL,
   siteUrl,
   personGraph,
+  profilePageLd,
   organizationLd,
   blogPostingLd,
   breadcrumbLd,
   localizedPath,
   i18nLanguages,
+  PORTRAIT_PATH,
+  PORTRAIT_WIDTH,
+  PORTRAIT_HEIGHT,
 } from "@/lib/seo"
 import sitemap from "@/app/sitemap"
 import robots from "@/app/robots"
@@ -102,6 +106,20 @@ describe("sitemap()", () => {
       expect(urls).toContain(siteUrl("/writing/" + slug))
     }
   })
+
+  it("portrait pages advertise the stable image URL", () => {
+    const portraitPages = ["/", "/about", "/no", "/no/about"]
+    for (const path of portraitPages) {
+      const entry = entries.find((e) => e.url === siteUrl(path))
+      expect(entry).toBeDefined()
+      expect(entry!.images).toEqual([siteUrl(PORTRAIT_PATH)])
+    }
+  })
+
+  it("static lastmod is not the stale 2026-06-28 date", () => {
+    const home = entries.find((e) => e.url === siteUrl("/"))!
+    expect(String(home.lastModified)).not.toBe("2026-06-28")
+  })
 })
 
 describe("robots()", () => {
@@ -151,15 +169,48 @@ describe("personGraph()", () => {
     )
   })
 
-  it("Person has image and knowsAbout", () => {
+  it("Person has ImageObject portrait and knowsAbout", () => {
     const nodes = (graph as { "@graph": Array<Record<string, unknown>> })[
       "@graph"
     ]
     const person = nodes.find((n) => n["@type"] === "Person")!
-    expect(typeof person.image).toBe("string")
-    expect((person.image as string).startsWith(SITE_URL)).toBe(true)
+    const image = person.image as Record<string, unknown>
+    expect(image["@type"]).toBe("ImageObject")
+    expect(image.url).toBe(siteUrl(PORTRAIT_PATH))
+    expect(image.width).toBe(PORTRAIT_WIDTH)
+    expect(image.height).toBe(PORTRAIT_HEIGHT)
+    expect(image.caption).toBe("Christer Hagen")
     expect(Array.isArray(person.knowsAbout)).toBe(true)
     expect((person.knowsAbout as string[]).length).toBeGreaterThan(0)
+  })
+
+  it("WebPage.primaryImageOfPage is the same ImageObject", () => {
+    const nodes = (graph as { "@graph": Array<Record<string, unknown>> })[
+      "@graph"
+    ]
+    const page = nodes.find((n) => n["@type"] === "WebPage")!
+    const image = page.primaryImageOfPage as Record<string, unknown>
+    expect(image["@type"]).toBe("ImageObject")
+    expect(image.url).toBe(siteUrl(PORTRAIT_PATH))
+  })
+})
+
+describe("profilePageLd()", () => {
+  it("Norwegian about uses localized name and mainEntity.url", () => {
+    const ld = profilePageLd("no") as Record<string, unknown>
+    expect(ld.name).toBe("Om Christer Hagen")
+    expect(ld.url).toBe(siteUrl("/no/about"))
+    const entity = ld.mainEntity as Record<string, unknown>
+    expect(entity.url).toBe(siteUrl("/no/about"))
+    const image = entity.image as Record<string, unknown>
+    expect(image["@type"]).toBe("ImageObject")
+    expect(image.url).toBe(siteUrl(PORTRAIT_PATH))
+  })
+
+  it("English about keeps About Christer Hagen", () => {
+    const ld = profilePageLd("en") as Record<string, unknown>
+    expect(ld.name).toBe("About Christer Hagen")
+    expect(ld.url).toBe(siteUrl("/about"))
   })
 })
 
