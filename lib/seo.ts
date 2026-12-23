@@ -12,12 +12,11 @@ export const SITE_URL = "https://www.christerhagen.com"
 /**
  * Canonical portrait for Person / ProfilePage / image sitemap / OG.
  * Served from `public/` at a stable path (never `/_next/image?…&dpl=…`).
- * File on disk today is 600×900 — swap in a ≥1200px 1:1 or 4:3 headshot
- * and update width/height here when one is available.
+ * File on disk is a 2:3 web-optimised JPEG (1200×1800, sRGB).
  */
 export const PORTRAIT_PATH = "/images/christer-hagen-portrait.jpg"
-export const PORTRAIT_WIDTH = 600
-export const PORTRAIT_HEIGHT = 900
+export const PORTRAIT_WIDTH = 1200
+export const PORTRAIT_HEIGHT = 1800
 export const PORTRAIT_CAPTION = "Christer Hagen"
 
 export function portraitImageObject() {

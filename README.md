@@ -35,7 +35,7 @@ header is persisted to `localStorage` and shared across the site.
 ```
 
 All copy lives in `lib/` (`companies.ts`, `content.ts`, `posts.ts`) as EN + NO data.
-Portrait photos live in `public/images/` (web-optimised to 600×900).
+Portrait photos live in `public/images/` (web-optimised to 1200×1800).
 
 ## Project structure
 
