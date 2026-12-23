@@ -10,6 +10,29 @@ import { posts, type PostSlug } from "@/lib/posts"
 export const SITE_URL = "https://www.christerhagen.com"
 
 /**
+ * Canonical portrait for Person / ProfilePage / image sitemap / OG.
+ * Served from `public/` at a stable path (never `/_next/image?…&dpl=…`).
+ * File on disk today is 600×900 — swap in a ≥1200px 1:1 or 4:3 headshot
+ * and update width/height here when one is available.
+ */
+export const PORTRAIT_PATH = "/images/christer-hagen-portrait.jpg"
+export const PORTRAIT_WIDTH = 600
+export const PORTRAIT_HEIGHT = 900
+export const PORTRAIT_CAPTION = "Christer Hagen"
+
+export function portraitImageObject() {
+  return {
+    "@type": "ImageObject",
+    url: siteUrl(PORTRAIT_PATH),
+    contentUrl: siteUrl(PORTRAIT_PATH),
+    width: PORTRAIT_WIDTH,
+    height: PORTRAIT_HEIGHT,
+    caption: PORTRAIT_CAPTION,
+    name: PORTRAIT_CAPTION,
+  }
+}
+
+/**
  * Contact + location facts shared by every Organization node in the graph.
  * Deliberately city-level: this is a one-person practice run out of Bod\u00f8,
  * and a street address would publish a home address for no gain. The email is
@@ -192,7 +215,7 @@ export function personGraph(): object {
         description:
           "Christer Hagen is a Norwegian serial entrepreneur and software developer based in Bodø. He founds software companies and backs technical founders at pre-seed.",
         url: SITE_URL,
-        image: siteUrl("/images/christer-hagen-portrait.jpg"),
+        image: portraitImageObject(),
         // Birth + nationality facts mirror Wikidata P569/P19/P27. Keeping them
         // identical across the site, Wikidata and LinkedIn is what builds
         // Google's Knowledge Graph confidence in the entity.
@@ -249,7 +272,7 @@ export function personGraph(): object {
         name: "Christer Hagen",
         isPartOf: { "@id": SITE_URL + "/#website" },
         about: { "@id": SITE_URL + "/#christer" },
-        primaryImageOfPage: siteUrl("/images/christer-hagen-portrait.jpg"),
+        primaryImageOfPage: portraitImageObject(),
         inLanguage: "en",
       },
       {
@@ -315,19 +338,21 @@ export function personGraph(): object {
 }
 
 export function profilePageLd(lang: Lang = "en"): object {
+  const aboutPath = localizedPath("/about", lang)
   return {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
-    "@id": siteUrl(localizedPath("/about", lang)) + "#profile",
-    url: siteUrl(localizedPath("/about", lang)),
-    name: "About Christer Hagen",
+    "@id": siteUrl(aboutPath) + "#profile",
+    url: siteUrl(aboutPath),
+    name: lang === "no" ? "Om Christer Hagen" : "About Christer Hagen",
     inLanguage: lang === "no" ? "nb-NO" : "en",
+    primaryImageOfPage: portraitImageObject(),
     mainEntity: {
       "@type": "Person",
       "@id": SITE_URL + "/#christer",
       name: "Christer Hagen",
-      url: siteUrl("/about"),
-      image: siteUrl("/images/christer-hagen-portrait.jpg"),
+      url: siteUrl(aboutPath),
+      image: portraitImageObject(),
       jobTitle: "Serial Entrepreneur & Software Developer",
       sameAs: [
         "https://www.linkedin.com/in/christerhagen",

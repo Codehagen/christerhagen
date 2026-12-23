@@ -19,6 +19,17 @@ export const metadata: Metadata = {
   },
   description:
     "Christer Hagen is a Norwegian serial entrepreneur and software developer based in Bodø. He founds software companies and backs technical founders at pre-seed.",
+  // Large image previews in Google Search / Images / Knowledge Panel.
+  robots: {
+    index: true,
+    follow: true,
+    "max-image-preview": "large",
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+    },
+  },
   openGraph: {
     type: "website",
     siteName: "Christer Hagen",

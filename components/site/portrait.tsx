@@ -1,13 +1,19 @@
 import Image from "next/image"
 
 import type { Lang } from "@/lib/companies"
+import { PORTRAIT_PATH } from "@/lib/seo"
 import { cn } from "@/lib/utils"
 
 import { CopyAddress } from "./copy-address"
 
-const SRC = "/images/christer-hagen-portrait.jpg"
+/**
+ * Stable public path — never routed through `/_next/image?…&dpl=…`, so Google
+ * (and JSON-LD) see the same URL across Vercel deploys.
+ */
+const SRC = PORTRAIT_PATH
 /** The file is 600 × 900: height over width. */
 const TALL = 1.5
+const ALT = "Christer Hagen"
 
 /**
  * A crop of the portrait without a new file: the image is drawn larger than
@@ -19,7 +25,6 @@ function Crop({
   cy,
   span,
   aspect,
-  sizes,
   alt,
   className,
   priority,
@@ -28,7 +33,6 @@ function Crop({
   cy: number
   span: number
   aspect: number
-  sizes: string
   alt: string
   className?: string
   priority?: boolean
@@ -49,17 +53,12 @@ function Crop({
         src={SRC}
         alt={alt}
         fill
-        sizes={sizes}
+        unoptimized
         priority={priority}
         className={cn("object-cover", className)}
       />
     </span>
   )
-}
-
-const ALT: Record<Lang, string> = {
-  en: "Christer Hagen",
-  no: "Christer Hagen",
 }
 
 /**
@@ -76,6 +75,7 @@ export function TonedPortrait({
   lang: Lang
   className?: string
 }) {
+  void lang
   return (
     <span
       className={cn(
@@ -93,8 +93,7 @@ export function TonedPortrait({
         cy={0.43}
         span={0.56}
         aspect={0.8}
-        sizes="360px"
-        alt={ALT[lang]}
+        alt={ALT}
         priority
         className="[filter:grayscale(1)_contrast(0.52)_brightness(1.38)]"
       />
@@ -102,15 +101,14 @@ export function TonedPortrait({
   )
 }
 
-const SIGN_ALT: Record<Lang, string> = {
-  en: "Christer Hagen, smiling",
-  no: "Christer Hagen, smilende",
-}
-
 /**
  * `signature` (about, 67): replaces the footer as a sign-off. A 48px face
  * (radius 5px, hairline ring), 14px to the name and the availability line,
  * then the address with its copy 17px below. In full colour.
+ *
+ * Eager + unoptimized so crawlers see a stable `/images/…` src (not a
+ * deploy-tied `/_next/image` URL) without lazy-loading the Knowledge Panel
+ * candidate off-screen.
  */
 export function SignaturePortrait({
   lang,
@@ -131,10 +129,12 @@ export function SignaturePortrait({
         >
           <Image
             src={SRC}
-            alt={SIGN_ALT[lang]}
-            fill
-            sizes="96px"
-            className="object-cover"
+            alt={ALT}
+            width={600}
+            height={900}
+            unoptimized
+            priority
+            className="absolute inset-0 size-full object-cover"
             style={{
               objectPosition: "center 40%",
               transform: "scale(2.1)",
